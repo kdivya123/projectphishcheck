@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}PhishCheck — Plain-Language Link Security Inspector{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('index') }}">
+        <span class="brand-badge">PHISHCHECK</span>
+        <span>Link Security-Mark Inspector</span>
+      </a>
+      <nav class="nav-links">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">
+          Check a Link
+        </a>
+        <a href="{{ url_for('bulk_check') }}" class="{% if request.endpoint == 'bulk_check' %}active{% endif %}">
+          Bulk Scan
+        </a>
+        <a href="{{ url_for('model_lab') }}" class="{% if request.endpoint == 'model_lab' %}active{% endif %}">
+          UCI Model Lab
+        </a>
+        <a href="{{ url_for('history') }}" class="{% if request.endpoint == 'history' %}active{% endif %}">
+          History
+          {% if nav_stats.total > 0 %}
+            <span class="nav-pill">{{ nav_stats.total }}</span>
+          {% endif %}
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

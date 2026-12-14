@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Check History — PhishCheck{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Total Checked</div>
+    <div class="kpi-value">{{ stats.total }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Safe</div>
+    <div class="kpi-value" style="color: var(--safe);">{{ stats.safe_count }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Suspicious</div>
+    <div class="kpi-value" style="color: var(--warn);">{{ stats.suspicious_count }}</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Dangerous</div>
+    <div class="kpi-value" style="color: var(--danger);">{{ stats.dangerous_count }}</div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Link Inspection History</h2>
+    <div class="actions-row">
+      <a class="btn {% if rating_filter == 'ALL' %}btn-primary{% else %}btn-outline{% endif %}" href="{{ url_for('history', rating='ALL') }}">All</a>
+      <a class="btn {% if rating_filter == 'DANGEROUS' %}btn-primary{% else %}btn-outline{% endif %}" href="{{ url_for('history', rating='DANGEROUS') }}">Dangerous</a>
+      <a class="btn {% if rating_filter == 'SUSPICIOUS' %}btn-primary{% else %}btn-outline{% endif %}" href="{{ url_for('history', rating='SUSPICIOUS') }}">Suspicious</a>
+      <a class="btn {% if rating_filter == 'SAFE' %}btn-primary{% else %}btn-outline{% endif %}" href="{{ url_for('history', rating='SAFE') }}">Safe</a>
+    </div>
+  </div>
+
+  {% if checks %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rating</th>
+            <th>Risk</th>
+            <th>Real Owner</th>
+            <th>Link</th>
+            <th>Feedback</th>
+            <th>Checked (UTC)</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in checks %}
+            <tr>
+              <td><span class="badge badge-{{ item.rating }}">{{ item.rating }}</span></td>
+              <td>{{ item.risk_score }}%</td>
+              <td><code>{{ item.registered_domain }}</code></td>
+              <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><code>{{ item.raw_url }}</code></td>
+              <td><small>{{ item.user_feedback }}</small></td>
+              <td><small>{{ item.checked_at }}</small></td>
+              <td>
+                <div class="actions-row">
+                  <a class="btn btn-outline" href="{{ url_for('index', check_id=item.id) }}">Report</a>
+                  <form method="post" action="{{ url_for('remove_check', check_id=item.id) }}">
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No checked links match this filter yet.</div>
+  {% endif %}
+</section>
+{% endblock %}

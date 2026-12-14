@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}UCI Model Lab — PhishCheck{% endblock %}
+
+{% block content %}
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-label">Test Accuracy</div>
+    <div class="kpi-value">{{ metrics.test_accuracy }}%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Precision</div>
+    <div class="kpi-value">{{ metrics.precision }}%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">Recall</div>
+    <div class="kpi-value">{{ metrics.recall }}%</div>
+  </div>
+  <div class="kpi-card">
+    <div class="kpi-label">F1 Score</div>
+    <div class="kpi-value">{{ metrics.f1 }}%</div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2>Random Forest Feature Importances</h2>
+    </div>
+    <p style="color: var(--muted); margin-top: 0;">
+      Trained on <strong>{{ metrics.dataset_name }}</strong> ({{ metrics.total_samples }} URLs: {{ metrics.legitimate_samples }} legitimate, {{ metrics.phishing_samples }} phishing) using <code>RandomForestClassifier</code> ({{ metrics.n_estimators }} trees).
+    </p>
+    {% for item in metrics.feature_importances[:10] %}
+      <div class="signal-row">
+        <div class="signal-label">
+          <span><strong>{{ item.label }}</strong> (<code>{{ item.feature }}</code>)</span>
+          <span>{{ item.importance }}%</span>
+        </div>
+        <div class="signal-bar-bg">
+          <div class="signal-bar-fill" style="width: {{ [item.importance * 3, 100]|min }}%;"></div>
+        </div>
+      </div>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Retrain with a Public UCI Phishing CSV</h2>
+    </div>
+    <p style="color: var(--muted); margin-top: 0;">
+      Upload any UCI phishing URL CSV (such as the UCI <em>PhiUSIIL Phishing URL Dataset</em> with <code>URL</code> and <code>label</code> columns) to retrain the Random Forest model.
+    </p>
+    <form method="post" action="{{ url_for('model_lab') }}" enctype="multipart/form-data">
+      <input type="hidden" name="action" value="upload_uci">
+      <div class="form-group">
+        <label for="dataset_name">Dataset Name</label>
+        <input id="dataset_name" name="dataset_name" type="text" placeholder="e.g. UCI PhiUSIIL Phishing URLs">
+      </div>
+      <div class="form-group">
+        <label for="dataset_file">CSV File</label>
+        <input id="dataset_file" name="dataset_file" type="file" accept=".csv" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Upload &amp; Retrain Random Forest</button>
+    </form>
+
+    <hr style="border: 0; border-top: 1px solid var(--border); margin: 1.25rem 0;">
+
+    <form method="post" action="{{ url_for('model_lab') }}">
+      <input type="hidden" name="action" value="retrain_sample">
+      <button type="submit" class="btn btn-outline">Retrain on Bundled UCI Sample</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2>Training History (SQLite)</h2>
+  </div>
+  {% if runs %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Dataset</th>
+            <th>Samples</th>
+            <th>Train Acc</th>
+            <th>Test Acc</th>
+            <th>Precision</th>
+            <th>Recall</th>
+            <th>F1</th>
+            <th>Trained (UTC)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in runs %}
+            <tr>
+              <td><strong>{{ r.dataset_name }}</strong></td>
+              <td>{{ r.total_samples }}</td>
+              <td>{{ r.train_accuracy }}%</td>
+              <td>{{ r.test_accuracy }}%</td>
+              <td>{{ r.precision_score }}%</td>
+              <td>{{ r.recall_score }}%</td>
+              <td>{{ r.f1_score }}%</td>
+              <td><small>{{ r.trained_at }}</small></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">No training runs recorded.</div>
+  {% endif %}
+</section>
+{% endblock %}

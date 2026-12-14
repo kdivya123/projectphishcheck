@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Bulk Link Scan — PhishCheck{% endblock %}
+
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <h2>Bulk Link Scanner</h2>
+  </div>
+  <p style="color: var(--muted); margin-top: 0;">Paste up to 50 links (one per line) from an email or message to inspect all of them together.</p>
+  <form method="post" action="{{ url_for('bulk_check') }}">
+    <textarea class="bulk-input" name="urls_text" placeholder="https://www.wikipedia.org/wiki/Phishing&#10;http://bit.ly/3x902VerifyAccount&#10;http://paypal.com.verify-login.tk/signin">{{ raw_text }}</textarea>
+    <div class="actions-row" style="margin-top: 0.85rem;">
+      <button type="submit" class="btn btn-primary">Scan All Links</button>
+    </div>
+  </form>
+</section>
+
+{% if results %}
+  <section class="card">
+    <div class="card-header">
+      <h2>Scan Results ({{ results|length }})</h2>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Rating</th>
+            <th>Risk</th>
+            <th>Owner Domain</th>
+            <th>Link</th>
+            <th>Plain-Language Takeaway</th>
+            <th>Report</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for res in results %}
+            <tr>
+              <td><span class="badge badge-{{ res.rating }}">{{ res.rating }}</span></td>
+              <td>{{ res.risk_score }}%</td>
+              <td><code>{{ res.anatomy.registered_domain }}</code></td>
+              <td style="max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><code>{{ res.raw_url }}</code></td>
+              <td>{{ res.summary_headline }}</td>
+              <td>
+                {% if res.id %}
+                  <a href="{{ url_for('index', check_id=res.id) }}">Details</a>
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

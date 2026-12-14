@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# PhishCheck runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+models/*.joblib
+models/*.json
+data/uploads/
+.env
